@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      RCLONE_VERSION: v1.76.1
+      RESTIC_VERSION: 0.20.0
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install clients (the AWS CLI is part of the runner image)
+        run: |
+          pip install -r tests/e2e/requirements.txt
+          curl -sSfLO "https://downloads.rclone.org/$RCLONE_VERSION/rclone-$RCLONE_VERSION-linux-amd64.zip"
+          unzip -qj rclone-*.zip '*/rclone' -d bin
+          curl -sSfL "https://github.com/restic/restic/releases/download/v$RESTIC_VERSION/restic_${RESTIC_VERSION}_linux_amd64.bz2" | bunzip2 > bin/restic
+          chmod +x bin/*
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - run: pytest tests/e2e -n 3 --dist loadfile
+        env:
+          REQUIRE_TOOLS: "1"
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t shelfgate .
+      - name: Start the image and wait until it is healthy
+        run: |
+          docker run -d --name shelfgate -e SHELFGATE_ACCESS_KEY=admin -e SHELFGATE_SECRET_KEY=ci-secret shelfgate
+          for _ in $(seq 20); do docker exec shelfgate shelfgate healthcheck && exit 0; sleep 1; done
+          docker logs shelfgate
+          exit 1

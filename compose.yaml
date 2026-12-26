@@ -1,0 +1,18 @@
+services:
+  shelfgate:
+    build: .
+    image: shelfgate
+    ports:
+      - "9000:9000" # S3
+      - "9001:9001" # GCS
+      - "127.0.0.1:9002:9002" # Prometheus metrics, not authenticated
+    environment:
+      SHELFGATE_ACCESS_KEY: ${SHELFGATE_ACCESS_KEY:-admin}
+      SHELFGATE_SECRET_KEY: ${SHELFGATE_SECRET_KEY:?set a secret key of at least 8 characters}
+    # Files belong to this user on the host. Create ./storage before the first start.
+    user: "${SHELFGATE_UID:-1000}:${SHELFGATE_GID:-1000}"
+    volumes:
+      - ./storage:/data
+    restart: unless-stopped
+    # Running requests get 25 seconds to finish.
+    stop_grace_period: 30s

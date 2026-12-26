@@ -1,0 +1,7 @@
+/target
+/storage
+/key.json
+.env
+__pycache__/
+.pytest_cache/
+.venv/

@@ -1,0 +1,5 @@
+boto3[crt]
+google-cloud-storage
+pytest
+pytest-xdist
+requests

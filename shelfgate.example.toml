@@ -1,0 +1,26 @@
+# Users in addition to SHELFGATE_ACCESS_KEY / SHELFGATE_SECRET_KEY.
+# Point SHELFGATE_CONFIG at this file and restart after changes.
+#
+# access:  none (default), read, or write (includes read), for all buckets.
+#          Creating and deleting buckets needs write here.
+# buckets: exceptions for single buckets.
+
+[[users]]
+access_key = "viewer"
+secret_key = "" # at least 8 characters
+access = "read"
+buckets = { salaries = "none" }
+
+[[users]]
+access_key = "backup-job"
+secret_key = ""
+buckets = { backups = "write" }
+
+# What everybody can do without credentials.
+[anonymous]
+buckets = { downloads = "read" }
+
+# Web sites whose scripts may use this server from a browser, for example to upload
+# to presigned URLs. Grants no access by itself. "*" stands for every site.
+[cors]
+origins = ["https://app.example.com"]
