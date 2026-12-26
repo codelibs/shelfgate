@@ -12,9 +12,6 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      RCLONE_VERSION: v1.76.1
-      RESTIC_VERSION: 0.20.0
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
@@ -27,6 +24,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install clients (the AWS CLI is part of the runner image)
+        # For this step only: rclone takes RCLONE_VERSION for its --version flag.
+        env:
+          RCLONE_VERSION: v1.76.1
+          RESTIC_VERSION: 0.20.0
         run: |
           pip install -r tests/e2e/requirements.txt
           curl -sSfLO "https://downloads.rclone.org/$RCLONE_VERSION/rclone-$RCLONE_VERSION-linux-amd64.zip"
