@@ -18,6 +18,16 @@ shelfgate は、ふつうのディレクトリを Amazon S3 と Google Cloud Sto
 ## クイックスタート
 
 ```console
+$ mkdir storage
+$ export SHELFGATE_SECRET_KEY=$(openssl rand -hex 20)
+$ docker run -d --name shelfgate --restart unless-stopped --stop-timeout 30 \
+    --user $(id -u):$(id -g) -v "$PWD/storage:/data" -p 9000:9000 -p 9001:9001 \
+    -e SHELFGATE_ACCESS_KEY=admin -e SHELFGATE_SECRET_KEY ghcr.io/codelibs/shelfgate:v0.1.0
+```
+
+イメージは amd64 と arm64 に対応しています。Docker Compose で自分でビルドする場合は次のとおりです。
+
+```console
 $ git clone https://github.com/codelibs/shelfgate.git && cd shelfgate
 $ mkdir storage
 $ export SHELFGATE_SECRET_KEY=$(openssl rand -hex 20)
@@ -34,8 +44,10 @@ S3 は `http://localhost:9000`、GCS は `http://localhost:9001` で待ち受け
 GCS の SDK はサービスアカウントの鍵ファイルで認証します。既存ユーザー用の鍵は次のように発行します。
 
 ```console
-$ docker compose exec shelfgate shelfgate gcs-key --user admin --endpoint http://localhost:9001 > key.json
+$ docker exec shelfgate shelfgate gcs-key --user admin --endpoint http://localhost:9001 > key.json
 ```
+
+Docker Compose で起動した場合は、`docker exec` を `docker compose exec` に置き換えてください。
 
 Python、Java、Go、Node の SDK に加え、gcloud、gcsfuse、gcsfs、rclone、Terraform で動作を確認しています。
 クライアントごとの設定は [README.md](README.md#google-cloud-storage) にあります。署名付き URL（V2、V4）も同じ鍵で使えます。

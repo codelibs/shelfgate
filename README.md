@@ -27,6 +27,16 @@ provider. It does not replicate data.
 ## Quick start
 
 ```console
+$ mkdir storage
+$ export SHELFGATE_SECRET_KEY=$(openssl rand -hex 20)
+$ docker run -d --name shelfgate --restart unless-stopped --stop-timeout 30 \
+    --user $(id -u):$(id -g) -v "$PWD/storage:/data" -p 9000:9000 -p 9001:9001 \
+    -e SHELFGATE_ACCESS_KEY=admin -e SHELFGATE_SECRET_KEY ghcr.io/codelibs/shelfgate:v0.1.0
+```
+
+The image is available for amd64 and arm64. To build it yourself with Docker Compose:
+
+```console
 $ git clone https://github.com/codelibs/shelfgate.git && cd shelfgate
 $ mkdir storage
 $ export SHELFGATE_SECRET_KEY=$(openssl rand -hex 20)
@@ -85,7 +95,7 @@ them with the outdated Signature Version 2, which shelfgate refuses.
 GCS SDKs sign in with a service-account key file. Create one for an existing user:
 
 ```console
-$ docker compose exec shelfgate shelfgate gcs-key --user admin --endpoint http://localhost:9001 > key.json
+$ docker exec shelfgate shelfgate gcs-key --user admin --endpoint http://localhost:9001 > key.json
 ```
 
 ```python
@@ -93,6 +103,8 @@ client = storage.Client.from_service_account_json(
     "key.json", client_options={"api_endpoint": "http://localhost:9001"}
 )
 ```
+
+With Docker Compose, start the command with `docker compose exec` instead.
 
 `--endpoint` must be the URL clients use. shelfgate stores only the public key,
 in `.shelfgate/gcs-keys/<private_key_id>.json`; delete that file to revoke the key.
