@@ -162,7 +162,9 @@ origins = ["https://app.example.com"]
 to crawl, and, through OpenSearch, for index backups. Prefer S3, because the GCS
 clients of Fess 15.10 do not sign in when a custom endpoint is set.
 
-* **Storage page:** type `s3_compat`, endpoint `http://shelfgate:9000`, and the access
+* **Plugin:** since Fess 15.9, the storage page and `s3://` crawling need the
+  `fess-storage-s3` plugin.
+* **Storage page:** type `Auto`, endpoint `http://shelfgate:9000`, and the access
   key, secret key and bucket.
 * **File crawling:** the path `s3://<bucket>/` with these configuration parameters:
 
